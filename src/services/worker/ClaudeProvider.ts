@@ -88,6 +88,12 @@ export function classifyClaudeError(err: unknown): ClassifiedProviderError {
     return new ClassifiedProviderError(message, { kind: 'unrecoverable', cause: err });
   }
 
+  // 400 Bad Request — permanent client-side error (e.g. unsupported parameter,
+  // malformed body). Retrying will always produce the same result.
+  if (errAny.status === 400) {
+    return new ClassifiedProviderError(message, { kind: 'unrecoverable', cause: err });
+  }
+
   // Server errors → transient.
   if (typeof errAny.status === 'number' && errAny.status >= 500 && errAny.status < 600) {
     return new ClassifiedProviderError(message, { kind: 'transient', cause: err });

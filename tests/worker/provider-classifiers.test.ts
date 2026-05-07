@@ -198,6 +198,12 @@ describe('classifyClaudeError', () => {
     expect(err.kind).toBe('auth_invalid');
   });
 
+  it('classifies status=400 as unrecoverable', () => {
+    const sdkErr = Object.assign(new Error('does not support the effort parameter'), { status: 400 });
+    const err = classifyClaudeError(sdkErr);
+    expect(err.kind).toBe('unrecoverable');
+  });
+
   it('classifies ENOENT spawn error as unrecoverable', () => {
     const spawnErr = Object.assign(new Error('spawn claude ENOENT'), { code: 'ENOENT' });
     const err = classifyClaudeError(spawnErr);
